@@ -2,14 +2,14 @@
 <title>Les cinq Prix nationaux — MCC</title><meta name="description" content="Les cinq Prix nationaux du Ministère de la Culture et de la Communication (Haïti)."><meta property="og:type" content="website"><meta property="og:locale" content="fr_HT"><meta property="og:site_name" content="Ministère de la Culture et de la Communication"><meta property="og:url" content="https://les-cinq-prix-nationaux-mcc.onrender.com/"><meta property="og:image" content="https://les-cinq-prix-nationaux-mcc.onrender.com/apercu-2.jpg"><meta property="og:image:secure_url" content="https://les-cinq-prix-nationaux-mcc.onrender.com/apercu-2.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://les-cinq-prix-nationaux-mcc.onrender.com/apercu-2.jpg"><meta property="og:title" content="Les cinq Prix nationaux"><meta property="og:description" content="Les cinq Prix nationaux du Ministère de la Culture et de la Communication (Haïti).">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;background:radial-gradient(circle at 50% 30%,#223552,#0d1626);font-family:system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
-#wrap{position:absolute;inset:12px 0 64px 0;display:flex;align-items:center;justify-content:center}
-#book{filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+#wrap{position:fixed;left:0;right:0;top:0;bottom:64px;padding:10px 8px 4px;overflow:hidden;touch-action:none}
+#book{width:100%;height:100%;margin:0 auto}
 .pg{background:#fff;overflow:hidden}.pg img{width:100%;height:100%;display:block;object-fit:fill;pointer-events:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.bar{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:center;gap:14px;color:#fff;font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:center;gap:14px;color:#fff;font-size:15px}
 .bar button{width:44px;height:44px;border-radius:50%;border:0;background:#E7B83F;color:#082B59;font-size:22px;font-weight:700;cursor:pointer}
 .bar button:active{transform:scale(.94)}#cnt{min-width:70px;text-align:center}
-#intro{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 30%,#223552,#0d1626);cursor:pointer;transition:opacity .5s}
+#intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 30%,#223552,#0d1626);cursor:pointer;transition:opacity .5s}
 #intro.off{opacity:0;pointer-events:none}#intro img{max-height:80vh;max-width:90vw;box-shadow:0 20px 45px rgba(0,0,0,.6);border-radius:3px;animation:bob 2.4s ease-in-out infinite}
 #intro span{color:#fff;background:#E7B83F;color:#082B59;font-weight:700;padding:10px 20px;border-radius:999px;font-size:15px}@keyframes bob{50%{transform:translateY(-6px)}}
 #wrap,.bar,body.open #wrap,body.open .bar,body.open </style></head><body>
@@ -129,19 +129,25 @@ Ministre</div></div>
 </script>
 <script>
 (function(){
+var pf=null,done=false,R=1190/1540;
+function upd(){if(pf)document.getElementById('cnt').textContent=(pf.getCurrentPageIndex()+1)+' / 7';}
 function start(){
-var wrap=document.getElementById('wrap'),R=1190/1540,pf;
-function dims(){var aw=wrap.clientWidth-16,ah=wrap.clientHeight-40,two=aw/ah>1.25;var ph=Math.min(ah,(two?aw/2:aw)/R);return {w:Math.floor(ph*R),h:Math.floor(ph)};}
-var d=dims(),bk=document.getElementById('book'),two=(wrap.clientWidth-16)/(wrap.clientHeight-40)>1.25;bk.style.width=(two?2*d.w:d.w)+'px';bk.style.height=d.h+'px';
-pf=new St.PageFlip(document.getElementById('book'),{width:d.w,height:d.h,size:'fixed',showCover:true,maxShadowOpacity:.5,mobileScrollSupport:false,usePortrait:true,flippingTime:800,drawShadow:true,autoSize:false});
-pf.loadFromHTML(document.querySelectorAll('.pg'));
-function upd(){document.getElementById('cnt').textContent=(pf.getCurrentPageIndex()+1)+' / 7';}
-pf.on('flip',upd);
-document.getElementById('prev').onclick=function(){pf.flipPrev();};document.getElementById('next').onclick=function(){pf.flipNext();};
-addEventListener('keydown',function(e){if(e.key=='ArrowRight'||e.key==' '||e.key=='PageDown')pf.flipNext();if(e.key=='ArrowLeft'||e.key=='PageUp')pf.flipPrev();if(e.key=='Home')pf.flip(0);if(e.key=='End')pf.flip(6);});
-var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){var i=pf.getCurrentPageIndex();location.hash='o';location.reload();},300);});
+  var bk=document.getElementById('book');
+  pf=new St.PageFlip(bk,{width:595,height:770,size:'stretch',minWidth:200,maxWidth:1200,minHeight:260,maxHeight:1560,
+    showCover:true,usePortrait:true,startPage:0,flippingTime:650,maxShadowOpacity:.45,drawShadow:true,
+    mobileScrollSupport:false,clickEventForward:false,useMouseEvents:true,swipeDistance:25,showPageCorners:true,autoSize:true,startZIndex:0});
+  pf.loadFromHTML(document.querySelectorAll('.pg'));
+  pf.on('flip',upd);pf.on('changeOrientation',upd);upd();
+  document.getElementById('prev').onclick=function(){pf.flipPrev();};
+  document.getElementById('next').onclick=function(){pf.flipNext();};
+  addEventListener('keydown',function(e){var k=e.key;if(k=='ArrowRight'||k==' '||k=='PageDown')pf.flipNext();else if(k=='ArrowLeft'||k=='PageUp')pf.flipPrev();else if(k=='Home')pf.flip(0);else if(k=='End')pf.flip(6);});
+  var t;function refit(){clearTimeout(t);t=setTimeout(function(){try{pf.update();}catch(e){}},120);}
+  addEventListener('resize',refit);addEventListener('orientationchange',refit);
+  if(window.visualViewport)visualViewport.addEventListener('resize',refit);
 }
-var done=false;if(location.hash=='#o'){setTimeout(open_,0);}function open_(){if(done)return;done=true;document.body.classList.add('open');document.getElementById('intro').classList.add('off');start();}
+function open_(){if(done)return;done=true;document.body.classList.add('open');document.getElementById('intro').classList.add('off');
+  requestAnimationFrame(function(){requestAnimationFrame(start);});}
 var it=document.getElementById('intro');it.addEventListener('click',open_);it.addEventListener('keydown',function(e){if(e.key=='Enter'||e.key==' ')open_();});
+if(location.hash=='#o')setTimeout(open_,0);
 })();
 </script></body></html>
