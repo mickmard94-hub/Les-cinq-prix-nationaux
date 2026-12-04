@@ -145,40 +145,18 @@ function build(startPage){
   bk.innerHTML='';fit();
   pf=new St.PageFlip(bk,{width:595,height:770,size:'stretch',minWidth:(mode=='p'?Math.floor(cw/2)+1:200),maxWidth:1200,minHeight:200,maxHeight:1560,
     showCover:true,usePortrait:true,startPage:startPage||0,flippingTime:650,maxShadowOpacity:.45,drawShadow:true,
-    mobileScrollSupport:false,clickEventForward:false,useMouseEvents:(mode!='p'),swipeDistance:25,showPageCorners:true,autoSize:true,startZIndex:0});
+    mobileScrollSupport:false,clickEventForward:false,useMouseEvents:true,swipeDistance:25,showPageCorners:true,autoSize:true,startZIndex:0});
   pf.loadFromImages(srcs);
   pf.on('flip',upd);pf.on('changeOrientation',upd);pf.on('changeState',function(e){if(e.data==='flipping'||e.data==='user_fold')ctr(false);});upd();
-}
-
-var mir=[],busy=false;
-function mkMir(){if(mir.length)return;srcs.forEach(function(u,i){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;var x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(im,0,0);mir[i]=c.toDataURL('image/jpeg',.92);};im.src=u;});}
-function goNext(){if(busy||!pf)return;pf.flipNext('bottom');}
-function goPrev(){
-  if(busy||!pf)return;var i=pf.getCurrentPageIndex();
-  if(mode!='p'||i<1||!mir[i]||!mir[i-1]){pf.flipPrev('bottom');return;}
-  busy=true;var bk=document.getElementById('book'),r=bk.getBoundingClientRect();
-  var ovp=document.createElement('div');ovp.id='ovp';ovp.style.cssText='position:fixed;z-index:5;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;transform:scaleX(-1);';
-  var ov=document.createElement('div');ov.id='ov';ov.style.cssText='width:100%;height:100%;';ovp.appendChild(ov);document.body.appendChild(ovp);
-  var cw=document.getElementById('wrap').clientWidth-16;
-  var p2=new St.PageFlip(ov,{width:595,height:770,size:'stretch',minWidth:Math.floor(cw/2)+1,maxWidth:1200,minHeight:200,maxHeight:1560,showCover:false,usePortrait:true,startPage:0,flippingTime:650,maxShadowOpacity:.45,drawShadow:true,mobileScrollSupport:false,clickEventForward:false,useMouseEvents:false,autoSize:true,startZIndex:0});
-  var fin=function(){try{p2.destroy();}catch(e){}var o=document.getElementById('ovp');if(o)o.remove();busy=false;upd();};
-  var go=false,run=function(){if(go)return;go=true;pf.turnToPage(i-1);upd();setTimeout(function(){p2.flipNext('bottom');},30);};
-  p2.loadFromImages([mir[i],mir[i-1]]);
-  p2.on('flip',function(){setTimeout(fin,60);});
-  p2.on('init',run);setTimeout(run,400);setTimeout(function(){if(busy)fin();},2500);
 }
 function start(){
   var pgs=[].slice.call(document.querySelectorAll('.pg')),txt=document.createElement('div');txt.className='sr';
   pgs.forEach(function(p){srcs.push(p.querySelector('img').src);var t=p.querySelector('.sr');if(t&&t.textContent.trim()){var d=document.createElement('p');d.textContent=t.textContent;txt.appendChild(d);}});
   document.body.appendChild(txt);
   build(0);
-  mkMir();document.getElementById('prev').onclick=goPrev;
-  document.getElementById('next').onclick=goNext;
-  (function(){var w=document.getElementById('wrap'),x0=0,y0=0,on=false;
-    w.addEventListener('pointerdown',function(e){if(mode!='p')return;on=true;x0=e.clientX;y0=e.clientY;});
-    w.addEventListener('pointerup',function(e){if(!on)return;on=false;var dx=e.clientX-x0,dy=e.clientY-y0;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){if(dx<0)goNext();else goPrev();}});
-    w.addEventListener('pointercancel',function(){on=false;});})();
-  addEventListener('keydown',function(e){var k=e.key;if(k=='ArrowRight'||k==' '||k=='PageDown')goNext();else if(k=='ArrowLeft'||k=='PageUp')goPrev();else if(k=='Home')pf.flip(0);else if(k=='End')pf.flip(6);});
+  document.getElementById('prev').onclick=function(){pf.flipPrev('bottom');};
+  document.getElementById('next').onclick=function(){pf.flipNext('bottom');};
+  addEventListener('keydown',function(e){var k=e.key;if(k=='ArrowRight'||k==' '||k=='PageDown')pf.flipNext('bottom');else if(k=='ArrowLeft'||k=='PageUp')pf.flipPrev('bottom');else if(k=='Home')pf.flip(0);else if(k=='End')pf.flip(6);});
   var t;function refit(){clearTimeout(t);t=setTimeout(function(){
     var i=pf.getCurrentPageIndex();try{pf.destroy();}catch(e){}build(i);},200);}
   addEventListener('resize',refit);addEventListener('orientationchange',refit);
